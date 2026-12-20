@@ -1,0 +1,43 @@
+[package]
+name = "optimizer-duck"
+version = "2.30.0"
+edition = "2021"
+authors = ["fatDuck"]
+description = "Free, open-source Windows optimization tool for performance, privacy, and simplicity — rewritten 1:1 in Rust with GPUI."
+license = "GPL-3.0"
+repository = "https://github.com/itsfatduck/optimizerDuck"
+homepage = "https://optimizerduck.app/"
+
+[[bin]]
+name = "optimizerDuck"
+path = "src/main.rs"
+
+[dependencies]
+gpui = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+log = "0.4"
+directories = "5"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_System_SystemInformation",
+    "Win32_System_Power",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
