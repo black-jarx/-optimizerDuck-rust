@@ -2,6 +2,15 @@ fn main() {
     #[cfg(windows)]
     {
         if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+            // Remove any stale resource file left over from earlier builds/caches
+            // that might contain a duplicate MANIFEST resource (CVT1100 / LNK1123).
+            if let Ok(out_dir) = std::env::var("OUT_DIR") {
+                for name in ["main_res.res", "resource.res"] {
+                    let path = std::path::Path::new(&out_dir).join(name);
+                    let _ = std::fs::remove_file(path);
+                }
+            }
+
             let mut res = winresource::WindowsResource::new();
             res.set_icon("assets/Logo.ico");
             res.set("ProductName", "optimizerDuck");
@@ -14,15 +23,7 @@ fn main() {
             if let Err(err) = res.compile() {
                 println!("cargo:warning=winresource failed: {err}");
             }
-
-            // Embed UAC requireAdministrator manifest only into the main executable
-            // (avoids CVT1100 duplicate MANIFEST resource errors during `cargo test`).
-            println!("cargo:rustc-link-arg-bins=/MANIFEST:EMBED");
-            println!(
-                "cargo:rustc-link-arg-bins=/MANIFESTUAC:level='requireAdministrator' uiAccess='false'"
-            );
         }
     }
     println!("cargo:rerun-if-changed=assets/Logo.ico");
-    println!("cargo:rerun-if-changed=app.manifest");
 }
